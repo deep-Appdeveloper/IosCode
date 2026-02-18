@@ -10,23 +10,26 @@ import SwiftData
 
 @main
 struct SocialAppApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
-
+    @StateObject private var authObj = AuthManager()
+    //@EnvironmentObject var loaderManager: LoaderManager
+    //@UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @AppStorage("isLoggedIn") private var isLoggedIn: Bool = false
+    @StateObject private var authRoute = AuthRoute()
+    @StateObject private var homeRoute = HomeRoute()
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            //ContentView()
+            NavigationStack(path: $authRoute.navPath) {
+                Splace()
+                    .environmentObject(authObj)
+                    .navigationDestination(for: AuthFlow.self) { destination in
+                        destination.destinationView
+                        
+                    }
+                    
+            }
+            .environmentObject(authRoute)
+            
         }
-        .modelContainer(sharedModelContainer)
     }
 }
